@@ -77,6 +77,9 @@ class ReviewRowStatus(str, Enum):
     UPDATE_REQUIRED = "UPDATE_REQUIRED"
     NO_ACTION = "NO_ACTION"
     NOT_VERIFIABLE = "NOT_VERIFIABLE"
+    WARNING = "WARNING"
+    EXCEPTION = "EXCEPTION"
+    ERROR = "ERROR"
 
 
 class ReviewRowInput(BaseModel):

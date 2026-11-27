@@ -12,15 +12,17 @@ class QuoteScanRepository:
     def __init__(self, connection: DatabaseConnection | None = None) -> None:
         self.connection = connection or DatabaseConnection()
 
-    def record_scan(self, scan_id: UUID, filenames: list[str], scan_started_at: datetime) -> None:
+    def record_scan(
+        self, scan_id: UUID, filenames: list[str], scan_started_at: datetime, initiated_by: str | None = None,
+    ) -> None:
         """Insert one quote_scans row plus one quote_scan_files row per filename, in a single transaction."""
         now = datetime.now(timezone.utc)
         with self.connection.connect() as db, db.cursor() as cursor:
             cursor.execute(
                 """INSERT INTO quote_scans (scan_id, scan_status, total_files_found, successful_files,
-                   failed_files, scan_started_at, scan_completed_at, created_at)
-                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
-                (scan_id, "COMPLETED", len(filenames), 0, 0, scan_started_at, now, now),
+                   failed_files, scan_started_at, scan_completed_at, created_at, initiated_by)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+                (scan_id, "COMPLETED", len(filenames), 0, 0, scan_started_at, now, now, initiated_by),
             )
             for filename in filenames:
                 cursor.execute(

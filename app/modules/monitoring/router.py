@@ -21,6 +21,7 @@ def scan_quote_files(payload: ScanRequest):
         folder_path=payload.folder_path,
         recursive=payload.recursive,
         file_names=payload.file_names,
+        wxo_username=payload.wxo_username,
     )
     data = ScanResponseData(
         scan_id=scan_id,

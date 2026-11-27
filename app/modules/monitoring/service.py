@@ -17,7 +17,8 @@ class MonitoringService:
         self.scan_repository = scan_repository or QuoteScanRepository()
 
     def scan_and_claim(
-        self, folder_path: str, recursive: bool, file_names: list[str] | None = None
+        self, folder_path: str, recursive: bool, file_names: list[str] | None = None,
+        wxo_username: str | None = None,
     ) -> tuple[UUID, datetime, list[str]]:
         scan_started_at = datetime.now(timezone.utc)
         incoming_folder = Path(folder_path).expanduser().resolve()
@@ -56,5 +57,6 @@ class MonitoringService:
             ) from exc
 
         scan_id = uuid4()
-        self.scan_repository.record_scan(scan_id, detected_files, scan_started_at)
+        username = wxo_username.strip() if wxo_username and wxo_username.strip() else None
+        self.scan_repository.record_scan(scan_id, detected_files, scan_started_at, initiated_by=username)
         return scan_id, datetime.now(timezone.utc), detected_files

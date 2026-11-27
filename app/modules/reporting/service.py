@@ -41,13 +41,14 @@ logger = logging.getLogger(__name__)
 
 
 def save_client_report_copy(content: bytes, file_name: str) -> Optional[Path]:
-    """Save a copy of a generated workbook into CLIENT_REPORT_SAVE_DIR, named with a timestamp.
+    """Save a copy of a generated workbook into CLIENT_REPORT_SAVE_DIR (its name already holds the time).
     A failure to save is logged and never fails the report."""
     try:
         folder = Path(settings.CLIENT_REPORT_SAVE_DIR)
         folder.mkdir(parents=True, exist_ok=True)
-        stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
-        path = folder / f"{stamp}_{file_name}"
+        path = folder / file_name
+        if path.exists():
+            path = folder / f"{path.stem}-{datetime.now().strftime('%f')}{path.suffix}"
         path.write_bytes(content)
         logger.info("Saved client review workbook to %s", path)
         return path
@@ -57,6 +58,16 @@ def save_client_report_copy(content: bytes, file_name: str) -> Optional[Path]:
 
 
 DEFAULT_REPORT_FILE_NAME = "EVCO_Review_Per_Quote.xlsx"
+REPORT_TIMESTAMP_FORMAT = "%Y-%m-%d_%H-%M-%S"
+
+
+def timestamped_file_name(file_name: str, generated_at: datetime) -> str:
+    """'EVCO_Review_Per_Quote.xlsx' -> 'EVCO_Review_Per_Quote_2026-11-27_13-40-05.xlsx'."""
+    path = Path(file_name)
+    suffix = path.suffix or ".xlsx"
+    return f"{path.stem}_{generated_at.strftime(REPORT_TIMESTAMP_FORMAT)}{suffix}"
+
+
 CLIENT_REPORT_CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
@@ -93,34 +104,24 @@ class ReportingService:
         return list(dict.fromkeys([*from_scans, *source.processing_ids]))
 
     def build_client_report(self, source: ClientReportSource, file_name: str = DEFAULT_REPORT_FILE_NAME) -> "ClientReportFile":
-        """Client review workbook for the scans and/or quotes in source."""
+        """Client review workbook for the scans and/or quotes in source. The file name gets the
+        generation time, because a report can be generated more than once a day."""
         processing_ids = self.resolve_processing_ids(source)
-        content, sheet_names = build_review_workbook(processing_ids, generated_at=datetime.now())
+        generated_at = datetime.now()
+        content, sheet_names = build_review_workbook(processing_ids, generated_at=generated_at)
+        name = timestamped_file_name(file_name, generated_at)
         if settings.CLIENT_REPORT_SAVE_ENABLED:
-            save_client_report_copy(content, file_name)
+            save_client_report_copy(content, name)
         return ClientReportFile(
-            file_name=file_name,
+            file_name=name,
             content=content,
             sheet_names=sheet_names,
             processing_ids=processing_ids,
         )
 
     def build_client_report_files(self, source: ClientReportSource, file_name: str = DEFAULT_REPORT_FILE_NAME) -> list["ClientReportFile"]:
-        """Workbooks to attach to an email. With REVIEW_WORKBOOK_SEND_BOTH_LAYOUTS=true this is both
-        templates (template 1 = flat table, template 2 = sectioned layout); otherwise one workbook."""
-        if not settings.REVIEW_WORKBOOK_SEND_BOTH_LAYOUTS:
-            return [self.build_client_report(source, file_name)]
-        processing_ids = self.resolve_processing_ids(source)
-        base = Path(file_name)
-        files: list[ClientReportFile] = []
-        for suffix, sectioned in (("_Template1", False), ("_Template2", True)):
-            name = f"{base.stem}{suffix}{base.suffix}"
-            content, sheet_names = build_review_workbook(processing_ids, generated_at=datetime.now(), sectioned=sectioned)
-            if settings.CLIENT_REPORT_SAVE_ENABLED:
-                save_client_report_copy(content, name)
-            files.append(ClientReportFile(file_name=name, content=content, sheet_names=sheet_names,
-                                          processing_ids=processing_ids))
-        return files
+        """Workbooks to attach to an email: one workbook."""
+        return [self.build_client_report(source, file_name)]
 
     def get_quote_summary(self, processing_id: UUID) -> QuoteSummaryData:
         report_id = f"RPT-{processing_id}-{datetime.now(timezone.utc).strftime('%Y-%m-%d')}"
