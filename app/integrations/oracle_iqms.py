@@ -1,6 +1,9 @@
 """
 Read-only access to the IQMS Oracle database for AKA and price-break lookups.
 
+Both lookups skip inventory items IQMS marks inactive (arinvt.pk_hide = 'Y'):
+old revisions and archived ECO copies, which IQMS screens hide.
+
 Only SELECT statements are allowed. Every statement is checked before it runs, the
 transaction is set to READ ONLY, and the values are passed as bind variables.
 Credentials come from the environment (ORACLE_DSN, ORACLE_USER, ORACLE_PASSWORD).
@@ -44,6 +47,7 @@ LEFT JOIN iqms.currency cur
 WHERE  i.itemno = :item_no
 AND    TRIM(c.custno) = :cust_no
 AND    s.mfgno = :mfg_no
+AND    NVL(i.pk_hide, 'N') <> 'Y'
 """
 
 PRICE_BREAKS_SQL = """
@@ -65,6 +69,7 @@ JOIN   iqms.aka_breaks ab
 WHERE  i.itemno = :item_no
 AND    TRIM(c.custno) = :cust_no
 AND    s.mfgno = :mfg_no
+AND    NVL(i.pk_hide, 'N') <> 'Y'
 ORDER  BY ab.effect_date, ab.quan
 """
 
@@ -107,6 +112,8 @@ def run_select(sql: str, binds: Dict[str, Any]) -> List[Dict[str, Any]]:
         cursor = connection.cursor()
         cursor.execute("SET TRANSACTION READ ONLY")
         cursor.execute(statement, binds)
+        if cursor.description is None:
+            return []
         columns = [d[0].lower() for d in cursor.description]
         return [dict(zip(columns, row)) for row in cursor.fetchall()]
     finally:
