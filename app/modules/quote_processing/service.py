@@ -5,6 +5,8 @@ import logging
 import shutil
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import List
+from uuid import UUID
 
 from app.core.exceptions import BusinessException
 from app.database.api_audit_log_repository import ApiAuditLogRepository
@@ -13,11 +15,14 @@ from app.database.quote_scan_repository import QuoteScanRepository
 from app.database.review_row_repository import ReviewRowRepository
 from app.modules.quote_processing.schemas import (
     ExceptionRecordData,
+    GetReviewRowsData,
     MoveQuoteFileRequest,
+    ProcessingReviewRows,
     MoveQuoteFileResponseData,
     RecordExceptionRequest,
     RecordReviewRowsData,
     RecordReviewRowsRequest,
+    ReviewRowDetail,
 )
 
 logger = logging.getLogger(__name__)
@@ -151,6 +156,22 @@ class QuoteProcessingResultService:
             rows_replaced=replaced,
             review_row_ids=review_row_ids,
         )
+
+
+    def get_review_rows(self, processing_ids: List[UUID]) -> GetReviewRowsData:
+        """Stored review rows for each requested processing_id, in the order requested.
+        A processing_id with no rows is still returned, with an empty rows list."""
+        unique_ids = list(dict.fromkeys(processing_ids))
+        grouped: dict[UUID, list[ReviewRowDetail]] = {pid: [] for pid in unique_ids}
+        for record in self.review_row_repository.get_rows_for_processings(unique_ids):
+            record = dict(record)
+            record["check"] = record.pop("check_name")
+            grouped.setdefault(record.pop("processing_id"), []).append(ReviewRowDetail(**record))
+        processings = [
+            ProcessingReviewRows(processing_id=pid, row_count=len(rows), rows=rows)
+            for pid, rows in grouped.items()
+        ]
+        return GetReviewRowsData(processings=processings, total_rows=sum(p.row_count for p in processings))
 
 
 quote_processing_result_service = QuoteProcessingResultService()

@@ -74,6 +74,26 @@ class ReviewRowRepository:
                 )
         return ids, replaced
 
+    def get_rows_for_processings(self, processing_ids: Sequence[UUID]) -> List[Dict[str, Any]]:
+        """All stored review rows for the given processing runs, in report order."""
+        if not processing_ids:
+            return []
+        with self.connection.connect() as db, db.cursor() as cursor:
+            cursor.execute(
+                """SELECT review_row_id, processing_id, line_item_id, quote_number, line_number, review_area,
+                   evco_part_number, mold_number, manufacturing_bom_number, customer_number, sort_order,
+                   rule_code, check_name, status, message, field, record_ref, sales_order_id,
+                   sales_order_detail_id, release_id, quote_value, system_value, proposed_value,
+                   exception_id, created_at
+                   FROM review_rows WHERE processing_id = ANY(%s)
+                   ORDER BY processing_id, line_number, review_area, sort_order""",
+                (list(processing_ids),),
+            )
+            if cursor.description is None:
+                return []
+            columns = [description[0] for description in cursor.description]
+            return [dict(zip(columns, row)) for row in cursor.fetchall()]
+
     def get_rows_for_processing(self, processing_id: UUID) -> List[Dict[str, Any]]:
         with self.connection.connect() as db, db.cursor() as cursor:
             cursor.execute(
@@ -84,5 +104,7 @@ class ReviewRowRepository:
                    FROM review_rows WHERE processing_id = %s""",
                 (processing_id,),
             )
+            if cursor.description is None:
+                return []
             columns = [description[0] for description in cursor.description]
             return [dict(zip(columns, row)) for row in cursor.fetchall()]

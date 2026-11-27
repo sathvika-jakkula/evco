@@ -3,6 +3,8 @@ from fastapi import APIRouter, status
 from app.core.schemas import StandardResponse, success_response
 from app.modules.quote_processing.schemas import (
     ExceptionRecordData,
+    GetReviewRowsData,
+    GetReviewRowsRequest,
     MoveQuoteFileRequest,
     MoveQuoteFileResponseData,
     RecordExceptionRequest,
@@ -66,4 +68,23 @@ def record_review_rows(payload: RecordReviewRowsRequest):
         data=result,
         message="Review rows recorded successfully",
         status_code=status.HTTP_201_CREATED,
+    )
+
+
+@router.post(
+    "/get-review-rows",
+    response_model=StandardResponse[GetReviewRowsData],
+    status_code=status.HTTP_200_OK,
+    summary="Get review rows for processing IDs",
+    description=(
+        "Returns every stored review row (AKA, PRICING, SALES_ORDER) for each processing_id in the "
+        "request body, grouped by processing_id."
+    ),
+)
+def get_review_rows(payload: GetReviewRowsRequest):
+    result = quote_processing_result_service.get_review_rows(payload.processing_ids)
+    return success_response(
+        data=result,
+        message="Review rows retrieved successfully",
+        status_code=status.HTTP_200_OK,
     )

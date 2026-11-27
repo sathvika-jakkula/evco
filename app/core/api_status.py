@@ -93,6 +93,7 @@ API_STATUS: Dict[Tuple[str, str], ApiStatus] = {
     ("POST", "/reporting/quote-summary"): ApiStatus(LIVE, INTERNAL, "PostgreSQL"),
     ("POST", "/reporting/client-report"): ApiStatus(LIVE, INTERNAL, "PostgreSQL"),
     ("POST", "/quote-processing/record-review-rows"): ApiStatus(LIVE, INTERNAL, "PostgreSQL review_rows"),
+    ("POST", "/quote-processing/get-review-rows"): ApiStatus(LIVE, INTERNAL, "PostgreSQL review_rows"),
     ("POST", "/sales-orders/get-sales-order-lines"): ApiStatus(
         LIVE, WEBAPI_READ, "IQMS WebAPI /SalesDistribution/SalesOrder (SalesOrder, SalesOrderDetails, SalesOrderReleases)",
     ),

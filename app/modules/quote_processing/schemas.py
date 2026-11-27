@@ -108,6 +108,50 @@ class RecordReviewRowsRequest(BaseModel):
     rows: List[ReviewRowInput] = Field(default_factory=list, max_length=200)
 
 
+class ReviewRowDetail(BaseModel):
+    review_row_id: UUID
+    line_item_id: UUID
+    quote_number: Optional[str] = None
+    line_number: Optional[int] = None
+    review_area: str
+    evco_part_number: Optional[str] = None
+    mold_number: Optional[str] = None
+    manufacturing_bom_number: Optional[str] = None
+    customer_number: Optional[str] = None
+    sort_order: int
+    rule_code: str
+    check: str
+    status: str
+    message: str
+    field: Optional[str] = None
+    record_ref: Optional[str] = None
+    sales_order_id: Optional[str] = None
+    sales_order_detail_id: Optional[str] = None
+    release_id: Optional[str] = None
+    quote_value: Optional[str] = None
+    system_value: Optional[str] = None
+    proposed_value: Optional[str] = None
+    exception_id: Optional[UUID] = None
+    created_at: datetime
+
+
+class GetReviewRowsRequest(BaseModel):
+    processing_ids: List[UUID] = Field(
+        ..., min_length=1, max_length=100, description="Processing IDs whose review rows should be returned"
+    )
+
+
+class ProcessingReviewRows(BaseModel):
+    processing_id: UUID
+    row_count: int
+    rows: List[ReviewRowDetail] = Field(default_factory=list)
+
+
+class GetReviewRowsData(BaseModel):
+    processings: List[ProcessingReviewRows]
+    total_rows: int
+
+
 class RecordReviewRowsData(BaseModel):
     rows_stored: int
     rows_replaced: int
