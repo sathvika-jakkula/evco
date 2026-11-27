@@ -61,6 +61,13 @@ class CustomerService:
         else:
             match_status = MatchStatusEnum.NOT_FOUND
 
+        ambiguous_names: list[str] = []
+        if match_status == MatchStatusEnum.AMBIGUOUS:
+            for c in candidates:
+                label = f"{c.customer_number} {c.customer_name}" if c.customer_number else c.customer_name
+                if label not in ambiguous_names:
+                    ambiguous_names.append(label)
+
         resolution_id = None
         customer_exceptions: dict[str, str] = {}
         if match_status == MatchStatusEnum.NOT_FOUND:
@@ -71,8 +78,8 @@ class CustomerService:
             )
         elif match_status == MatchStatusEnum.AMBIGUOUS:
             customer_exceptions["EX-006"] = (
-                "Customer is ambiguous: multiple possible customers or divisions were found; "
-                "manual review is required."
+                f"Customer '{customer_label}' is ambiguous: multiple possible customers or divisions "
+                f"were found ({'; '.join(ambiguous_names)}); manual review is required."
             )
         elif (
             match_status == MatchStatusEnum.UNIQUE
@@ -108,6 +115,11 @@ class CustomerService:
 
         if match_status == MatchStatusEnum.NOT_FOUND:
             message = f"Customer '{customer_label}' not found in IQMS; manual review required (EX-005)."
+        elif match_status == MatchStatusEnum.AMBIGUOUS:
+            message = (
+                f"Customer '{customer_label}' is ambiguous; possible customers: "
+                f"{'; '.join(ambiguous_names)}. Manual review required (EX-006)."
+            )
         elif customer_exceptions:
             message = "Customer resolution requires manual review"
         else:
@@ -119,6 +131,7 @@ class CustomerService:
                 match_status=match_status,
                 candidates=candidates,
                 customer_resolution_id=resolution_id,
+                ambiguous_customer_names=ambiguous_names,
                 exception_codes=list(customer_exceptions),
                 exception_ids=exception_ids,
             ),

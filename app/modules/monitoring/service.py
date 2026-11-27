@@ -16,7 +16,9 @@ class MonitoringService:
     def __init__(self, scan_repository: QuoteScanRepository | None = None) -> None:
         self.scan_repository = scan_repository or QuoteScanRepository()
 
-    def scan_and_claim(self, folder_path: str, recursive: bool) -> tuple[UUID, datetime, list[str]]:
+    def scan_and_claim(
+        self, folder_path: str, recursive: bool, file_names: list[str] | None = None
+    ) -> tuple[UUID, datetime, list[str]]:
         scan_started_at = datetime.now(timezone.utc)
         incoming_folder = Path(folder_path).expanduser().resolve()
         if not incoming_folder.exists():
@@ -34,6 +36,8 @@ class MonitoringService:
                 details={"folder_path": str(incoming_folder)},
             )
 
+        wanted = {n.strip().replace("\\", "/").casefold() for n in (file_names or []) if n and n.strip()}
+
         candidates = incoming_folder.rglob("*") if recursive else incoming_folder.glob("*")
         detected_files: list[str] = []
         try:
@@ -41,6 +45,8 @@ class MonitoringService:
                 if not candidate.is_file() or candidate.suffix.casefold() != ".pdf":
                     continue
                 relative_path = candidate.relative_to(incoming_folder)
+                if wanted and relative_path.as_posix().casefold() not in wanted and candidate.name.casefold() not in wanted:
+                    continue
                 detected_files.append(relative_path.as_posix())
         except OSError as exc:
             raise TechnicalException(

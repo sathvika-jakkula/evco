@@ -43,6 +43,10 @@ class CustomerResolveData(BaseModel):
         default=None,
         description="Primary key of the customer_resolution_results row created for a unique resolution",
     )
+    ambiguous_customer_names: List[str] = Field(
+        default_factory=list,
+        description="Names of the possible customers when match_status is AMBIGUOUS; empty otherwise",
+    )
     exception_codes: List[str] = Field(default_factory=list, description="Customer-resolution exception codes")
     exception_ids: List[UUID] = Field(default_factory=list, description="Created exception_logs primary keys")
 

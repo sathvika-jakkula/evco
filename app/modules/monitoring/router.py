@@ -20,6 +20,7 @@ def scan_quote_files(payload: ScanRequest):
     scan_id, scan_timestamp, files_detected = service.scan_and_claim(
         folder_path=payload.folder_path,
         recursive=payload.recursive,
+        file_names=payload.file_names,
     )
     data = ScanResponseData(
         scan_id=scan_id,
