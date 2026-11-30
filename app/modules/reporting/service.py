@@ -205,6 +205,7 @@ class ReportingService:
                 mold_number=row.get("mold_number"),
                 manufacturing_bom_number=row.get("manufacturing_bom_number"),
                 customer_number=row.get("customer_number"),
+                customer_name=row.get("customer_name"),
                 created_at=row["created_at"],
                 rule_code=row["rule_code"],
                 check=row["check_name"],

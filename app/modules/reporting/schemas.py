@@ -104,6 +104,7 @@ class ReviewRowEntry(BaseModel):
     mold_number: Optional[str] = None
     manufacturing_bom_number: Optional[str] = None
     customer_number: Optional[str] = None
+    customer_name: Optional[str] = None
     created_at: datetime
     rule_code: str
     check: str

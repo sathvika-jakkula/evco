@@ -21,8 +21,15 @@ class MonitoringService:
         wxo_username: str | None = None,
     ) -> tuple[UUID, datetime, list[str]]:
         scan_started_at = datetime.now(timezone.utc)
-        incoming_folder = Path(folder_path).expanduser().resolve()
-        if not incoming_folder.exists():
+        incoming_folder = Path(folder_path).expanduser()
+        try:
+            incoming_folder = incoming_folder.resolve()
+            folder_exists = incoming_folder.exists()
+        except OSError as exc:
+            if self._is_access_error(exc):
+                raise self._no_access(incoming_folder) from exc
+            raise
+        if not folder_exists:
             raise BusinessException(
                 message="The monitored folder does not exist",
                 code="MONITORED_FOLDER_NOT_FOUND",
@@ -50,6 +57,8 @@ class MonitoringService:
                     continue
                 detected_files.append(relative_path.as_posix())
         except OSError as exc:
+            if self._is_access_error(exc):
+                raise self._no_access(incoming_folder) from exc
             raise TechnicalException(
                 message="Unable to scan the monitored folder",
                 code="FOLDER_SCAN_FAILED",
@@ -60,3 +69,19 @@ class MonitoringService:
         username = wxo_username.strip() if wxo_username and wxo_username.strip() else None
         self.scan_repository.record_scan(scan_id, detected_files, scan_started_at, initiated_by=username)
         return scan_id, datetime.now(timezone.utc), detected_files
+
+    # Windows errors for denied share/folder access: access denied, bad logon, logon restriction.
+    _ACCESS_WINERRORS = {5, 1326, 1327, 1331, 1907, 86}
+
+    @classmethod
+    def _is_access_error(cls, exc: OSError) -> bool:
+        return isinstance(exc, PermissionError) or getattr(exc, "winerror", None) in cls._ACCESS_WINERRORS
+
+    @staticmethod
+    def _no_access(folder: Path) -> BusinessException:
+        return BusinessException(
+            message="No access to the monitored folder. The API service account does not have permission to read it.",
+            code="MONITORED_FOLDER_NO_ACCESS",
+            status_code=403,
+            details={"folder_path": str(folder)},
+        )

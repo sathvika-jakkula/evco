@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends
 
 from app.core import api_status
+from app.core.config import settings
 from app.core.schemas import success_response
 from app.core.security import validate_access_token
 from app.modules.audit.router import router as audit_router
@@ -64,6 +65,25 @@ async def reset_all_stores():
 
 
 api_router.include_router(testing_router)
+
+
+@api_router.get(
+    "/config/processing-defaults",
+    tags=["Configuration"],
+    summary="Quote processing defaults",
+    description="Returns folder paths, daily cutoff time and email recipients configured in .env.",
+)
+def get_processing_defaults():
+    data = {
+        "default_folder": settings.DEFAULT_FOLDER,
+        "default_reviewed_folder": settings.DEFAULT_REVIEWED_FOLDER,
+        "default_exceptions_folder": settings.DEFAULT_EXCEPTIONS_FOLDER,
+        "default_cutoff_hour": settings.DEFAULT_CUTOFF_HOUR,
+        "default_cutoff_minute": settings.DEFAULT_CUTOFF_MINUTE,
+        "default_recipients": settings.DEFAULT_RECIPIENTS,
+        "default_cc": settings.DEFAULT_CC,
+    }
+    return success_response(data=data, message="Processing defaults retrieved successfully")
 
 
 # ---------------------------------------------------------------------------

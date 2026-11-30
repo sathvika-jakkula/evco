@@ -141,6 +141,7 @@ class QuoteProcessingResultService:
             "mold_number": req.mold_number,
             "manufacturing_bom_number": req.manufacturing_bom_number,
             "customer_number": req.customer_number,
+            "customer_name": req.customer_name,
         }
         rows = [row.model_dump(mode="json") for row in req.rows]
         review_row_ids, replaced = self.review_row_repository.replace_rows(

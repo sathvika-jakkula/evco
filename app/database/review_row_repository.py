@@ -56,16 +56,16 @@ class ReviewRowRepository:
                     """INSERT INTO review_rows (
                        review_row_id, processing_id, line_item_id, review_area, quote_number,
                        line_number, evco_part_number, mold_number, manufacturing_bom_number, customer_number,
-                       sort_order, rule_code, check_name, status, message, field, record_ref,
+                       customer_name, sort_order, rule_code, check_name, status, message, field, record_ref,
                        sales_order_id, sales_order_detail_id, release_id,
                        quote_value, system_value, proposed_value, exception_id, created_at
                     ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                              %s, %s, %s, %s, %s, %s, %s, %s)""",
+                              %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
                     (
                         review_row_id, processing_id, line_item_id, review_area, quote_number,
                         line_number_value, line_context.get("evco_part_number"), line_context.get("mold_number"),
                         line_context.get("manufacturing_bom_number"), line_context.get("customer_number"),
-                        index, row["rule_code"], row["check"], row["status"], row["message"],
+                        line_context.get("customer_name"), index, row["rule_code"], row["check"], row["status"], row["message"],
                         row.get("field"), row.get("record_ref"), row.get("sales_order_id"),
                         row.get("sales_order_detail_id"), row.get("release_id"),
                         row.get("quote_value"), row.get("system_value"), row.get("proposed_value"),
@@ -81,7 +81,7 @@ class ReviewRowRepository:
         with self.connection.connect() as db, db.cursor() as cursor:
             cursor.execute(
                 """SELECT review_row_id, processing_id, line_item_id, quote_number, line_number, review_area,
-                   evco_part_number, mold_number, manufacturing_bom_number, customer_number, sort_order,
+                   evco_part_number, mold_number, manufacturing_bom_number, customer_number, customer_name, sort_order,
                    rule_code, check_name, status, message, field, record_ref, sales_order_id,
                    sales_order_detail_id, release_id, quote_value, system_value, proposed_value,
                    exception_id, created_at
@@ -98,7 +98,7 @@ class ReviewRowRepository:
         with self.connection.connect() as db, db.cursor() as cursor:
             cursor.execute(
                 """SELECT review_row_id, line_item_id, line_number, review_area, evco_part_number,
-                   mold_number, manufacturing_bom_number, customer_number, sort_order, rule_code,
+                   mold_number, manufacturing_bom_number, customer_number, customer_name, sort_order, rule_code,
                    check_name, status, message, field, record_ref, sales_order_id, sales_order_detail_id,
                    release_id, quote_value, system_value, proposed_value, exception_id, created_at
                    FROM review_rows WHERE processing_id = %s""",

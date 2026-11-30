@@ -42,6 +42,20 @@ class Settings:
         "CLIENT_REPORT_SAVE_DIR", str(Path.home() / "Documents" / "EVCO_Client_Reports")
     )
 
+    # Quote processing job defaults (folders, daily cutoff, email recipients).
+    DEFAULT_FOLDER: str = os.getenv("DEFAULT_FOLDER", "C:/Data/Dev/EVCO_Price_Quotations_for_Processing")
+    DEFAULT_REVIEWED_FOLDER: str = os.getenv("DEFAULT_REVIEWED_FOLDER", "C:/Data/Dev/EVCO_Price_Quotations_Processed")
+    DEFAULT_EXCEPTIONS_FOLDER: str = os.getenv(
+        "DEFAULT_EXCEPTIONS_FOLDER", "C:/Data/Dev/EVCO_Price_Quotations_Exceptions"
+    )
+    DEFAULT_CUTOFF_HOUR: int = int(os.getenv("DEFAULT_CUTOFF_HOUR", "6"))
+    DEFAULT_CUTOFF_MINUTE: int = int(os.getenv("DEFAULT_CUTOFF_MINUTE", "0"))
+    # Comma-separated lists in .env, e.g. DEFAULT_RECIPIENTS=a@x.com, b@x.com
+    DEFAULT_RECIPIENTS: list[str] = [
+        e.strip() for e in os.getenv("DEFAULT_RECIPIENTS", "ramya@incede.ai").split(",") if e.strip()
+    ]
+    DEFAULT_CC: list[str] = [e.strip() for e in os.getenv("DEFAULT_CC", "evco_test@incede.ai").split(",") if e.strip()]
+
     # IQMS Oracle database (read-only AKA and price-break lookups). Set in .env.
     ORACLE_DSN: str = os.getenv("ORACLE_DSN", "")
     ORACLE_USER: str = os.getenv("ORACLE_USER", "")

@@ -108,6 +108,7 @@ class RecordReviewRowsRequest(BaseModel):
     mold_number: Optional[str] = None
     manufacturing_bom_number: Optional[str] = None
     customer_number: Optional[str] = None
+    customer_name: Optional[str] = None
     rows: List[ReviewRowInput] = Field(default_factory=list, max_length=200)
 
 
@@ -121,6 +122,7 @@ class ReviewRowDetail(BaseModel):
     mold_number: Optional[str] = None
     manufacturing_bom_number: Optional[str] = None
     customer_number: Optional[str] = None
+    customer_name: Optional[str] = None
     sort_order: int
     rule_code: str
     check: str
