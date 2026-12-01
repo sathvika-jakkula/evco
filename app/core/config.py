@@ -42,7 +42,8 @@ class Settings:
         "CLIENT_REPORT_SAVE_DIR", str(Path.home() / "Documents" / "EVCO_Client_Reports")
     )
 
-    # Quote processing job defaults (folders, daily cutoff, email recipients).
+    # Quote processing job defaults (environment, folders, daily cutoff, email recipients).
+    DEFAULT_ENV: str = os.getenv("DEFAULT_ENV", "DEV")
     DEFAULT_FOLDER: str = os.getenv("DEFAULT_FOLDER", "C:/Data/Dev/EVCO_Price_Quotations_for_Processing")
     DEFAULT_REVIEWED_FOLDER: str = os.getenv("DEFAULT_REVIEWED_FOLDER", "C:/Data/Dev/EVCO_Price_Quotations_Processed")
     DEFAULT_EXCEPTIONS_FOLDER: str = os.getenv(

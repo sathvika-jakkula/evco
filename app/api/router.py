@@ -71,10 +71,11 @@ api_router.include_router(testing_router)
     "/config/processing-defaults",
     tags=["Configuration"],
     summary="Quote processing defaults",
-    description="Returns folder paths, daily cutoff time and email recipients configured in .env.",
+    description="Returns the environment, folder paths, daily cutoff time and email recipients configured in .env.",
 )
 def get_processing_defaults():
     data = {
+        "default_env": settings.DEFAULT_ENV,
         "default_folder": settings.DEFAULT_FOLDER,
         "default_reviewed_folder": settings.DEFAULT_REVIEWED_FOLDER,
         "default_exceptions_folder": settings.DEFAULT_EXCEPTIONS_FOLDER,

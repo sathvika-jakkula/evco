@@ -220,8 +220,11 @@ def test_timestamped_report_file_name():
     from app.modules.reporting.service import timestamped_file_name
 
     stamp = datetime(2026, 11, 27, 13, 40, 5)
-    assert timestamped_file_name("EVCO_Review_Per_Quote.xlsx", stamp) == "EVCO_Review_Per_Quote_2026-11-27_13-40-05.xlsx"
-    assert timestamped_file_name("Report", stamp) == "Report_2026-11-27_13-40-05.xlsx"
+    assert timestamped_file_name("EVCO_Review_Per_Quote.xlsx", stamp) == "EVCO_Review_Per_Quote_11-27-2026_134005.xlsx"
+    assert timestamped_file_name("Report", stamp) == "Report_11-27-2026_134005.xlsx"
+    # Date already in the name: not repeated.
+    assert (timestamped_file_name("Agentic AI Quote Validation Report 11-27-2026.xlsx", stamp)
+            == "Agentic AI Quote Validation Report 11-27-2026_134005.xlsx")
 
 
 def test_rules_reference_has_active_rule_status():

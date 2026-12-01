@@ -58,14 +58,23 @@ def save_client_report_copy(content: bytes, file_name: str) -> Optional[Path]:
 
 
 DEFAULT_REPORT_FILE_NAME = "EVCO_Review_Per_Quote.xlsx"
-REPORT_TIMESTAMP_FORMAT = "%Y-%m-%d_%H-%M-%S"
+REPORT_DATE_FORMAT = "%m-%d-%Y"
+REPORT_TIME_FORMAT = "%H%M%S"
 
 
 def timestamped_file_name(file_name: str, generated_at: datetime) -> str:
-    """'EVCO_Review_Per_Quote.xlsx' -> 'EVCO_Review_Per_Quote_2026-11-27_13-40-05.xlsx'."""
+    """'EVCO_Review_Per_Quote.xlsx' -> 'EVCO_Review_Per_Quote_11-27-2026_134005.xlsx'.
+
+    When the name already ends with the date ('Report 11-27-2026.xlsx'), only the time is added,
+    so the date is not repeated: 'Report 11-27-2026_134005.xlsx'.
+    """
     path = Path(file_name)
     suffix = path.suffix or ".xlsx"
-    return f"{path.stem}_{generated_at.strftime(REPORT_TIMESTAMP_FORMAT)}{suffix}"
+    date_text = generated_at.strftime(REPORT_DATE_FORMAT)
+    time_text = generated_at.strftime(REPORT_TIME_FORMAT)
+    if path.stem.endswith(date_text):
+        return f"{path.stem}_{time_text}{suffix}"
+    return f"{path.stem}_{date_text}_{time_text}{suffix}"
 
 
 CLIENT_REPORT_CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
