@@ -9,15 +9,24 @@ router = APIRouter(prefix="/monitoring", dependencies=[Depends(validate_access_t
 service = MonitoringService()
 
 
+def scan_message(locked_files: list[dict]) -> str:
+    """'Scan executed successfully. Skipped 1 file(s) locked by another user: A.pdf (locked by alice).'"""
+    if not locked_files:
+        return "Scan executed successfully"
+    skipped = ", ".join(f"{lock['file_name']} (locked by {lock['locked_by']})" for lock in locked_files)
+    return f"Scan executed successfully. Skipped {len(locked_files)} file(s) locked by another user: {skipped}"
+
+
 @router.post(
     "/scan",
     response_model=StandardResponse[ScanResponseData],
     status_code=status.HTTP_200_OK,
     summary="T1 Scan and Claim Quote Files",
-    description="Scans an incoming folder and returns the PDF quotes it contains.",
+    description="Scans an incoming folder, locks the PDF quotes it returns for this user, and lists files "
+                "another user is already processing in locked_files.",
 )
 def scan_quote_files(payload: ScanRequest):
-    scan_id, scan_timestamp, files_detected = service.scan_and_claim(
+    scan_id, scan_timestamp, files_detected, locked_files = service.scan_and_claim(
         folder_path=payload.folder_path,
         recursive=payload.recursive,
         file_names=payload.file_names,
@@ -28,9 +37,10 @@ def scan_quote_files(payload: ScanRequest):
         scan_timestamp=scan_timestamp,
         files_detected=files_detected,
         file_count=len(files_detected),
+        locked_files=locked_files,
     )
     return success_response(
         data=data,
-        message="Scan executed successfully",
+        message=scan_message(locked_files),
         status_code=status.HTTP_200_OK,
     )

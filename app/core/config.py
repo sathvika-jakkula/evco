@@ -42,6 +42,9 @@ class Settings:
         "CLIENT_REPORT_SAVE_DIR", str(Path.home() / "Documents" / "EVCO_Client_Reports")
     )
 
+    # A scanned quote file stays locked to the user who scanned it until it is moved, or for this long.
+    FILE_LOCK_MINUTES: int = int(os.getenv("FILE_LOCK_MINUTES", "120"))
+
     # Quote processing job defaults (environment, folders, daily cutoff, email recipients).
     DEFAULT_ENV: str = os.getenv("DEFAULT_ENV", "DEV")
     DEFAULT_FOLDER: str = os.getenv("DEFAULT_FOLDER", "C:/Data/Dev/EVCO_Price_Quotations_for_Processing")

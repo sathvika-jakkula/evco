@@ -6,20 +6,29 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import UUID, uuid4
 
+from app.core.config import settings
 from app.core.exceptions import BusinessException, TechnicalException
+from app.database.file_lock_repository import UNKNOWN_OWNER, FileLockRepository
 from app.database.quote_scan_repository import QuoteScanRepository
 
 
 class MonitoringService:
-    """Lists quote PDFs from a monitored incoming folder and records each scan."""
+    """Lists quote PDFs from a monitored incoming folder, locks them for the caller and records the scan.
 
-    def __init__(self, scan_repository: QuoteScanRepository | None = None) -> None:
+    A file locked by another user (an earlier scan that has not moved it yet) is not returned; it is
+    listed in locked_files instead. The same user can scan their own locked files again.
+    """
+
+    def __init__(
+        self, scan_repository: QuoteScanRepository | None = None, lock_repository: FileLockRepository | None = None,
+    ) -> None:
         self.scan_repository = scan_repository or QuoteScanRepository()
+        self.lock_repository = lock_repository or FileLockRepository()
 
     def scan_and_claim(
         self, folder_path: str, recursive: bool, file_names: list[str] | None = None,
         wxo_username: str | None = None,
-    ) -> tuple[UUID, datetime, list[str]]:
+    ) -> tuple[UUID, datetime, list[str], list[dict]]:
         scan_started_at = datetime.now(timezone.utc)
         incoming_folder = Path(folder_path).expanduser()
         try:
@@ -67,8 +76,35 @@ class MonitoringService:
 
         scan_id = uuid4()
         username = wxo_username.strip() if wxo_username and wxo_username.strip() else None
-        self.scan_repository.record_scan(scan_id, detected_files, scan_started_at, initiated_by=username)
-        return scan_id, datetime.now(timezone.utc), detected_files
+        claimed, held = self.lock_repository.claim(
+            [incoming_folder / name for name in detected_files], username or UNKNOWN_OWNER, scan_id,
+            settings.FILE_LOCK_MINUTES,
+        )
+        claimed_keys = {str(path) for path in claimed}
+        claimed_files = [name for name in detected_files if str(incoming_folder / name) in claimed_keys]
+        locked_files = [
+            {
+                "file_name": lock["path"].relative_to(incoming_folder).as_posix(),
+                "locked_by": lock["locked_by"],
+                "locked_at": lock["locked_at"],
+                "lock_expires_at": lock["expires_at"],
+            }
+            for lock in held
+        ]
+        if detected_files and not claimed_files:
+            in_use = ", ".join(f"{lock['file_name']} (locked by {lock['locked_by']})" for lock in locked_files)
+            raise BusinessException(
+                message=f"The requested file(s) are already being processed by another user: {in_use}. "
+                        "Try again once they finish.",
+                code="QUOTE_FILES_LOCKED",
+                status_code=409,
+                details={"folder_path": str(incoming_folder), "locked_files": [
+                    {**lock, "locked_at": str(lock["locked_at"]), "lock_expires_at": str(lock["lock_expires_at"])}
+                    for lock in locked_files
+                ]},
+            )
+        self.scan_repository.record_scan(scan_id, claimed_files, scan_started_at, initiated_by=username)
+        return scan_id, datetime.now(timezone.utc), claimed_files, locked_files
 
     # Windows errors for denied share/folder access: access denied, bad logon, logon restriction.
     _ACCESS_WINERRORS = {5, 1326, 1327, 1331, 1907, 86}

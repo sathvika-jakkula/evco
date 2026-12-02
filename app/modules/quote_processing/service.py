@@ -11,6 +11,7 @@ from uuid import UUID
 from app.core.exceptions import BusinessException
 from app.database.api_audit_log_repository import ApiAuditLogRepository
 from app.database.quote_processing_repository import QuoteProcessingRepository
+from app.database.file_lock_repository import FileLockRepository
 from app.database.quote_scan_repository import QuoteScanRepository
 from app.database.review_row_repository import ReviewRowRepository
 from app.modules.quote_processing.schemas import (
@@ -34,11 +35,13 @@ class QuoteProcessingResultService:
         scan_repository: QuoteScanRepository | None = None,
         audit_log_repository: ApiAuditLogRepository | None = None,
         review_row_repository: ReviewRowRepository | None = None,
+        lock_repository: FileLockRepository | None = None,
     ) -> None:
         self.processing_repository = processing_repository or QuoteProcessingRepository()
         self.scan_repository = scan_repository or QuoteScanRepository()
         self.audit_log_repository = audit_log_repository or ApiAuditLogRepository()
         self.review_row_repository = review_row_repository or ReviewRowRepository()
+        self.lock_repository = lock_repository or FileLockRepository()
 
     def record_exception(self, req: RecordExceptionRequest) -> ExceptionRecordData:
         created_at = datetime.now(timezone.utc)
@@ -110,6 +113,10 @@ class QuoteProcessingResultService:
             self.scan_repository.mark_file_moved(req.filename)
         except Exception:
             logger.exception("Failed to mark quote_scan_files.file_status=MOVED for %s", req.filename)
+        try:
+            self.lock_repository.release(source_path)
+        except Exception:
+            logger.exception("Failed to release the file lock for %s", source_path)
 
         return MoveQuoteFileResponseData(
             filename=source_path.name,

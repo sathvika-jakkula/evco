@@ -23,8 +23,10 @@ def override_auth_dependency():
 @pytest.fixture(autouse=True)
 def fake_scan_repository(monkeypatch):
     fake_repository = MagicMock()
+    fake_locks = MagicMock()
+    fake_locks.claim.side_effect = lambda paths, owner, scan_id, minutes: (list(paths), [])
     monkeypatch.setattr(
-        monitoring_router, "service", MonitoringService(scan_repository=fake_repository)
+        monitoring_router, "service", MonitoringService(scan_repository=fake_repository, lock_repository=fake_locks)
     )
     yield fake_repository
 
