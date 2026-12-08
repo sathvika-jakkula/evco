@@ -52,6 +52,10 @@ class Settings:
     DEFAULT_EXCEPTIONS_FOLDER: str = os.getenv(
         "DEFAULT_EXCEPTIONS_FOLDER", "C:/Data/Dev/EVCO_Price_Quotations_Exceptions"
     )
+    # Credentials for the default folders' network share; used only when USE_CREDENTIALS=true and DEFAULT_ENV=PROD.
+    USE_CREDENTIALS: bool = os.getenv("USE_CREDENTIALS", "false").strip().lower() in ("true", "1", "yes")
+    DEFAULT_FOLDER_USERNAME_CRED: str = os.getenv("DEFAULT_FOLDER_USERNAME_CRED", "")
+    DEFAULT_FOLDER_PASSWORD_CRED: str = os.getenv("DEFAULT_FOLDER_PASSWORD_CRED", "")
     DEFAULT_CUTOFF_HOUR: int = int(os.getenv("DEFAULT_CUTOFF_HOUR", "6"))
     DEFAULT_CUTOFF_MINUTE: int = int(os.getenv("DEFAULT_CUTOFF_MINUTE", "0"))
     # Comma-separated lists in .env, e.g. DEFAULT_RECIPIENTS=a@x.com, b@x.com

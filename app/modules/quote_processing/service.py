@@ -9,6 +9,7 @@ from typing import List
 from uuid import UUID
 
 from app.core.exceptions import BusinessException
+from app.core.folder_access import ensure_folder_access
 from app.database.api_audit_log_repository import ApiAuditLogRepository
 from app.database.quote_processing_repository import QuoteProcessingRepository
 from app.database.file_lock_repository import FileLockRepository
@@ -77,6 +78,8 @@ class QuoteProcessingResultService:
         )
 
     def move_quote_file(self, req: MoveQuoteFileRequest) -> MoveQuoteFileResponseData:
+        ensure_folder_access(req.from_folder)
+        ensure_folder_access(req.to_folder)
         source_folder = Path(req.from_folder).expanduser().resolve()
         source_path = source_folder / req.filename
         if not source_path.exists() or not source_path.is_file():

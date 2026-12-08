@@ -7,6 +7,7 @@ from pathlib import Path
 from uuid import UUID, uuid4
 
 from app.core.config import settings
+from app.core.folder_access import ensure_folder_access
 from app.core.exceptions import BusinessException, TechnicalException
 from app.database.file_lock_repository import UNKNOWN_OWNER, FileLockRepository
 from app.database.quote_scan_repository import QuoteScanRepository
@@ -30,6 +31,7 @@ class MonitoringService:
         wxo_username: str | None = None,
     ) -> tuple[UUID, datetime, list[str], list[dict]]:
         scan_started_at = datetime.now(timezone.utc)
+        ensure_folder_access(folder_path)
         incoming_folder = Path(folder_path).expanduser()
         try:
             incoming_folder = incoming_folder.resolve()

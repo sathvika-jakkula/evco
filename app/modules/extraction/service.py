@@ -11,6 +11,7 @@ import httpx
 from fastapi import HTTPException, status
 
 from app.core.exceptions import BusinessException
+from app.core.folder_access import ensure_folder_access
 from app.database.quote_processing_repository import QuoteProcessingRepository
 from app.database.quote_scan_repository import QuoteScanRepository
 from app.core.schemas import ErrorCategory, error_response, success_response
@@ -102,6 +103,7 @@ class ExtractionService:
             )
 
         requested_name = normalize_filename(file_name)
+        ensure_folder_access(folder_path)
         source_folder = Path(folder_path).expanduser().resolve()
         if not source_folder.exists() or not source_folder.is_dir():
             raise HTTPException(
