@@ -1,7 +1,7 @@
 """Authenticates to the default folders' network share with the configured credentials.
 
-Active only when USE_CREDENTIALS=true and DEFAULT_ENV=PROD. Applies only to paths on the same
-UNC share (\\\\server\\share) as DEFAULT_FOLDER, DEFAULT_REVIEWED_FOLDER or DEFAULT_EXCEPTIONS_FOLDER.
+Active only when USE_CREDENTIALS=true and ENVIRONMENT=PROD. Applies only to paths on the same
+UNC share (\\\\server\\share) as PROCESSING_FOLDER, FINISHED_FOLDER or ATTENTION_FOLDER.
 """
 
 import logging
@@ -30,8 +30,8 @@ def _share_root(path: str) -> str | None:
 def credentials_enabled() -> bool:
     return (
         settings.USE_CREDENTIALS
-        and settings.DEFAULT_ENV.strip().upper() == "PROD"
-        and bool(settings.DEFAULT_FOLDER_USERNAME_CRED)
+        and settings.ENVIRONMENT.strip().upper() == "PROD"
+        and bool(settings.SHARED_DRIVE_USERNAME)
     )
 
 
@@ -42,7 +42,7 @@ def ensure_folder_access(path: str) -> None:
     share = _share_root(path)
     default_shares = {
         _share_root(f)
-        for f in (settings.DEFAULT_FOLDER, settings.DEFAULT_REVIEWED_FOLDER, settings.DEFAULT_EXCEPTIONS_FOLDER)
+        for f in (settings.PROCESSING_FOLDER, settings.FINISHED_FOLDER, settings.ATTENTION_FOLDER)
     }
     if share is None or share not in default_shares:
         return
@@ -50,8 +50,8 @@ def ensure_folder_access(path: str) -> None:
         if share in _connected:
             return
         result = subprocess.run(
-            ["net", "use", share, settings.DEFAULT_FOLDER_PASSWORD_CRED,
-             f"/user:{settings.DEFAULT_FOLDER_USERNAME_CRED}", "/persistent:no"],
+            ["net", "use", share, settings.SHARED_DRIVE_PASSWORD,
+             f"/user:{settings.SHARED_DRIVE_USERNAME}", "/persistent:no"],
             capture_output=True, text=True,
         )
         # 1219 = already connected with these/other credentials; the share is usable either way.

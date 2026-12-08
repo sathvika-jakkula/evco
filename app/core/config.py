@@ -46,23 +46,23 @@ class Settings:
     FILE_LOCK_MINUTES: int = int(os.getenv("FILE_LOCK_MINUTES", "120"))
 
     # Quote processing job defaults (environment, folders, daily cutoff, email recipients).
-    DEFAULT_ENV: str = os.getenv("DEFAULT_ENV", "DEV")
-    DEFAULT_FOLDER: str = os.getenv("DEFAULT_FOLDER", "C:/Data/Dev/EVCO_Price_Quotations_for_Processing")
-    DEFAULT_REVIEWED_FOLDER: str = os.getenv("DEFAULT_REVIEWED_FOLDER", "C:/Data/Dev/EVCO_Price_Quotations_Processed")
-    DEFAULT_EXCEPTIONS_FOLDER: str = os.getenv(
-        "DEFAULT_EXCEPTIONS_FOLDER", "C:/Data/Dev/EVCO_Price_Quotations_Exceptions"
+    ENVIRONMENT: str = os.getenv("ENVIRONMENT", "DEV")
+    PROCESSING_FOLDER: str = os.getenv("PROCESSING_FOLDER", "C:/Data/Dev/EVCO_Price_Quotations_for_Processing")
+    FINISHED_FOLDER: str = os.getenv("FINISHED_FOLDER", "C:/Data/Dev/EVCO_Price_Quotations_Processed")
+    ATTENTION_FOLDER: str = os.getenv(
+        "ATTENTION_FOLDER", "C:/Data/Dev/EVCO_Price_Quotations_Exceptions"
     )
-    # Credentials for the default folders' network share; used only when USE_CREDENTIALS=true and DEFAULT_ENV=PROD.
+    # Credentials for the default folders' network share; used only when USE_CREDENTIALS=true and ENVIRONMENT=PROD.
     USE_CREDENTIALS: bool = os.getenv("USE_CREDENTIALS", "false").strip().lower() in ("true", "1", "yes")
-    DEFAULT_FOLDER_USERNAME_CRED: str = os.getenv("DEFAULT_FOLDER_USERNAME_CRED", "")
-    DEFAULT_FOLDER_PASSWORD_CRED: str = os.getenv("DEFAULT_FOLDER_PASSWORD_CRED", "")
-    DEFAULT_CUTOFF_HOUR: int = int(os.getenv("DEFAULT_CUTOFF_HOUR", "6"))
-    DEFAULT_CUTOFF_MINUTE: int = int(os.getenv("DEFAULT_CUTOFF_MINUTE", "0"))
-    # Comma-separated lists in .env, e.g. DEFAULT_RECIPIENTS=a@x.com, b@x.com
-    DEFAULT_RECIPIENTS: list[str] = [
-        e.strip() for e in os.getenv("DEFAULT_RECIPIENTS", "ramya@incede.ai").split(",") if e.strip()
+    SHARED_DRIVE_USERNAME: str = os.getenv("SHARED_DRIVE_USERNAME", "")
+    SHARED_DRIVE_PASSWORD: str = os.getenv("SHARED_DRIVE_PASSWORD", "")
+    SCHEDULE_END_TIME: int = int(os.getenv("SCHEDULE_END_TIME", "6"))
+    SCHEDULE_END_MINUTE: int = int(os.getenv("SCHEDULE_END_MINUTE", "0"))
+    # Comma-separated lists in .env, e.g. NOTIFICATION_RECIPIENTS=a@x.com, b@x.com
+    NOTIFICATION_RECIPIENTS: list[str] = [
+        e.strip() for e in os.getenv("NOTIFICATION_RECIPIENTS", "ramya@incede.ai").split(",") if e.strip()
     ]
-    DEFAULT_CC: list[str] = [e.strip() for e in os.getenv("DEFAULT_CC", "evco_test@incede.ai").split(",") if e.strip()]
+    NOTIFICATION_CC: list[str] = [e.strip() for e in os.getenv("NOTIFICATION_CC", "evco_test@incede.ai").split(",") if e.strip()]
 
     # IQMS Oracle database (read-only AKA and price-break lookups). Set in .env.
     ORACLE_DSN: str = os.getenv("ORACLE_DSN", "")

@@ -75,14 +75,14 @@ api_router.include_router(testing_router)
 )
 def get_processing_defaults():
     data = {
-        "default_env": settings.DEFAULT_ENV,
-        "default_folder": settings.DEFAULT_FOLDER,
-        "default_reviewed_folder": settings.DEFAULT_REVIEWED_FOLDER,
-        "default_exceptions_folder": settings.DEFAULT_EXCEPTIONS_FOLDER,
-        "default_cutoff_hour": settings.DEFAULT_CUTOFF_HOUR,
-        "default_cutoff_minute": settings.DEFAULT_CUTOFF_MINUTE,
-        "default_recipients": settings.DEFAULT_RECIPIENTS,
-        "default_cc": settings.DEFAULT_CC,
+        "environment": settings.ENVIRONMENT,
+        "processing_folder": settings.PROCESSING_FOLDER,
+        "finished_folder": settings.FINISHED_FOLDER,
+        "attention_folder": settings.ATTENTION_FOLDER,
+        "schedule_end_time": settings.SCHEDULE_END_TIME,
+        "schedule_end_minute": settings.SCHEDULE_END_MINUTE,
+        "notification_recipients": settings.NOTIFICATION_RECIPIENTS,
+        "notification_cc": settings.NOTIFICATION_CC,
     }
     return success_response(data=data, message="Processing defaults retrieved successfully")
 
