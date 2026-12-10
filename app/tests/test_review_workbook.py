@@ -216,15 +216,21 @@ def test_workbook_sheets_links_and_username():
     assert wb["Processing Audit"]["H5"].value == "asmith"
 
 
-def test_timestamped_report_file_name():
+def test_timestamped_report_file_name(monkeypatch):
+    from app.core.config import settings
     from app.modules.reporting.service import timestamped_file_name
 
+    monkeypatch.setattr(settings, "ENVIRONMENT", "DEV")
     stamp = datetime(2026, 11, 27, 13, 40, 5)
-    assert timestamped_file_name("EVCO_Review_Per_Quote.xlsx", stamp) == "EVCO_Review_Per_Quote_11-27-2026_134005.xlsx"
-    assert timestamped_file_name("Report", stamp) == "Report_11-27-2026_134005.xlsx"
+    assert timestamped_file_name("EVCO_Review_Per_Quote.xlsx", stamp) == "DEV_EVCO_Review_Per_Quote_11-27-2026_134005.xlsx"
+    assert timestamped_file_name("Report", stamp) == "DEV_Report_11-27-2026_134005.xlsx"
     # Date already in the name: not repeated.
     assert (timestamped_file_name("Agentic AI Quote Validation Report 11-27-2026.xlsx", stamp)
-            == "Agentic AI Quote Validation Report 11-27-2026_134005.xlsx")
+            == "DEV_Agentic AI Quote Validation Report 11-27-2026_134005.xlsx")
+    # Prefix already present: not repeated.
+    assert timestamped_file_name("DEV_Report.xlsx", stamp) == "DEV_Report_11-27-2026_134005.xlsx"
+    monkeypatch.setattr(settings, "ENVIRONMENT", "PROD")
+    assert timestamped_file_name("Report.xlsx", stamp) == "PROD_Report_11-27-2026_134005.xlsx"
 
 
 def test_rules_reference_has_active_rule_status():

@@ -73,8 +73,18 @@ def timestamped_file_name(file_name: str, generated_at: datetime) -> str:
     date_text = generated_at.strftime(REPORT_DATE_FORMAT)
     time_text = generated_at.strftime(REPORT_TIME_FORMAT)
     if path.stem.endswith(date_text):
-        return f"{path.stem}_{time_text}{suffix}"
-    return f"{path.stem}_{date_text}_{time_text}{suffix}"
+        name = f"{path.stem}_{time_text}{suffix}"
+    else:
+        name = f"{path.stem}_{date_text}_{time_text}{suffix}"
+    return environment_prefixed(name)
+
+
+def environment_prefixed(file_name: str) -> str:
+    """'Report.xlsx' -> 'DEV_Report.xlsx', using ENVIRONMENT; not added twice."""
+    env = settings.ENVIRONMENT.strip().upper()
+    if not env or file_name.upper().startswith(f"{env}_"):
+        return file_name
+    return f"{env}_{file_name}"
 
 
 CLIENT_REPORT_CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
