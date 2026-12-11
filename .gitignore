@@ -36,3 +36,7 @@ Thumbs.db
 
 # Generated extraction output
 extracted_quotes/
+
+# EVCO scheduler state
+scheduler/*.state.json
+scheduler/*.cfg
